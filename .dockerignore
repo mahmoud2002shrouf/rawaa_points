@@ -13,6 +13,8 @@ public/hot
 public/storage
 public/css/filament
 public/js/filament
+public/css/rawaa
+public/js/rawaa
 public/fonts/filament
 storage/logs/*.log
 storage/framework/cache/data/*

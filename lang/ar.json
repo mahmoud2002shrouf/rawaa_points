@@ -80,5 +80,17 @@
     "Last 7 days": "آخر 7 أيام",
     "Last 30 days": "آخر 30 يوماً",
     "mm": "ملم",
-    "V": "فولت"
+    "V": "فولت",
+    "Position on the map": "الموقع على الخريطة",
+    "Use my current location": "استخدم موقعي الحالي",
+    "Or click on the map; the pin can be dragged.": "أو اضغط على الخريطة، ويمكن سحب الدبوس.",
+    "This browser cannot report its position.": "هذا المتصفح لا يستطيع تحديد موقعه.",
+    "Permission to read your position was refused. Allow it in the browser, or pick the spot on the map.": "تم رفض إذن قراءة موقعك. اسمح به من المتصفح، أو حدّد المكان على الخريطة.",
+    "Your position could not be determined. Pick the spot on the map.": "تعذّر تحديد موقعك. حدّد المكان على الخريطة.",
+    "Map of locations": "خريطة المواقع",
+    "No location has a position on the map yet.": "لا يوجد موقع محدد على الخريطة بعد.",
+    "Sensors not shown on the map (no positioned location): :count": "حساسات لا تظهر على الخريطة (بدون موقع محدد): :count",
+    "New location": "موقع جديد",
+    "Edit location": "تعديل الموقع",
+    "Use + to add a location from the map or from where you are now.": "اضغط + لإضافة موقع من الخريطة أو من مكانك الحالي."
 }

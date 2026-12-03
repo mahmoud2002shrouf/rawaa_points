@@ -72,6 +72,13 @@ In the TTN application: **Integrations > Webhooks > Add webhook > Custom webhook
 - Additional header: `X-TTN-Secret` = the value of `TTN_WEBHOOK_SECRET`
 - Enabled event types: **Uplink message** only, with an empty path
 
+## Maps
+
+Leaflet 1.9.4 (BSD-2) is kept in `resources/vendor/leaflet` and published with `php artisan filament:assets`
+(run it again after editing `resources/js/filament` or `resources/css/filament`). Map images come from
+OpenStreetMap, so the viewer's browser contacts `tile.openstreetmap.org`; `RAWAA_MAP_TILES` points elsewhere.
+"Use my current location" works only over HTTPS or on localhost.
+
 ## Checks
 
 ```bash

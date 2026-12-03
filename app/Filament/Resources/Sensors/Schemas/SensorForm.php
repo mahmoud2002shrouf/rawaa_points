@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Sensors\Schemas;
 
 use App\Enums\SensorStatus;
+use App\Filament\Resources\Locations\Schemas\LocationForm;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Support\Enums\Width;
 
 final class SensorForm
 {
@@ -33,7 +36,15 @@ final class SensorForm
             TextInput::make('model')->label(__('Model'))->required()->default('DDS75-LB2')->maxLength(255),
             ...($withLocation ? [
                 Select::make('location_id')->label(__('Location'))
-                    ->relationship('location', 'name')->searchable()->preload(),
+                    ->relationship('location', 'name')->searchable()->preload()
+                    // A location is created or moved on the map without leaving the sensor.
+                    ->createOptionForm(LocationForm::components())
+                    ->createOptionAction(fn (Action $action): Action => $action
+                        ->modalHeading(__('New location'))->modalWidth(Width::ThreeExtraLarge))
+                    ->editOptionForm(LocationForm::components())
+                    ->editOptionAction(fn (Action $action): Action => $action
+                        ->modalHeading(__('Edit location'))->modalWidth(Width::ThreeExtraLarge))
+                    ->helperText(__('Use + to add a location from the map or from where you are now.')),
             ] : []),
             TextInput::make('tank_height_mm')->label(__('Tank height'))
                 ->integer()->minValue(1)->maxValue(100000)->suffix(__('mm'))

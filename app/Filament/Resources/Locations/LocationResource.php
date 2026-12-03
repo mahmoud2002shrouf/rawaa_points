@@ -8,11 +8,11 @@ use App\Filament\Resources\Locations\Pages\CreateLocation;
 use App\Filament\Resources\Locations\Pages\EditLocation;
 use App\Filament\Resources\Locations\Pages\ListLocations;
 use App\Filament\Resources\Locations\RelationManagers\SensorsRelationManager;
+use App\Filament\Resources\Locations\Schemas\LocationForm;
+use App\Filament\Resources\Locations\Widgets\LocationsMap;
 use App\Models\Location;
 use BackedEnum;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -41,15 +41,7 @@ class LocationResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
-            TextInput::make('name')->label(__('Name'))->required()->maxLength(255),
-            TextInput::make('address')->label(__('Address'))->maxLength(255),
-            TextInput::make('latitude')->label(__('Latitude'))
-                ->numeric()->minValue(-90)->maxValue(90)->requiredWith('longitude'),
-            TextInput::make('longitude')->label(__('Longitude'))
-                ->numeric()->minValue(-180)->maxValue(180)->requiredWith('latitude'),
-            Textarea::make('description')->label(__('Description'))->rows(3)->maxLength(2000)->columnSpanFull(),
-        ]);
+        return $schema->components(LocationForm::components());
     }
 
     public static function table(Table $table): Table
@@ -68,6 +60,11 @@ class LocationResource extends Resource
             ])
             ->defaultSort('name')
             ->recordActions([EditAction::make()]);
+    }
+
+    public static function getWidgets(): array
+    {
+        return [LocationsMap::class];
     }
 
     public static function getRelations(): array

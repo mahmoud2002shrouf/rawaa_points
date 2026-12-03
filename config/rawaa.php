@@ -27,6 +27,17 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    'map' => [
+        // OpenStreetMap's public tiles are fine for a small panel; point this elsewhere for heavy use.
+        'tiles' => env('RAWAA_MAP_TILES', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'attribution' => '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+
+        // Shown while there is no location to centre on.
+        'latitude' => (float) env('RAWAA_MAP_LATITUDE', 31.62),
+        'longitude' => (float) env('RAWAA_MAP_LONGITUDE', 35.07),
+        'zoom' => (int) env('RAWAA_MAP_ZOOM', 10),
+    ],
+
     'dds75' => [
         // Dragino's wiki divides the raw temperature by 10, its TTN decoder by 100.
         'temperature_divisor' => (int) env('RAWAA_DDS75_TEMPERATURE_DIVISOR', 10),
