@@ -32,7 +32,7 @@ final class ReadingsTable
             TextColumn::make('fill_percentage')->label(__('Fill'))->numeric(decimalPlaces: 1)->suffix('%')->sortable()->placeholder('—'),
             TextColumn::make('battery_v')->label(__('Battery'))->badge()
                 ->formatStateUsing(fn (string|float $state): ?string => Display::batteryPercent($state))
-                ->tooltip(fn (SensorReading $record): ?string => Display::volts($record->battery_v))
+                ->description(fn (SensorReading $record): ?string => Display::volts($record->battery_v))
                 ->color(fn (SensorReading $record): string => Display::batteryColor($record->battery_v))
                 ->placeholder('—'),
             TextColumn::make('signal')->label(__('Signal'))->badge()->placeholder('—')

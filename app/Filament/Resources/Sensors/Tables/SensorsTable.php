@@ -35,7 +35,7 @@ final class SensorsTable
                 ->numeric(decimalPlaces: 1)->suffix('%')->placeholder('—'),
             TextColumn::make('last_battery_v')->label(__('Battery'))->badge()
                 ->formatStateUsing(fn (string|float $state): ?string => Display::batteryPercent($state))
-                ->tooltip(fn (Sensor $record): ?string => Display::volts($record->last_battery_v))->sortable()
+                ->description(fn (Sensor $record): ?string => Display::volts($record->last_battery_v))->sortable()
                 ->color(fn (Sensor $record): string => Display::batteryColor($record->last_battery_v))
                 ->placeholder('—'),
             TextColumn::make('signal')->label(__('Signal'))->badge()->placeholder('—')

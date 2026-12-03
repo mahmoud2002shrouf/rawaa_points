@@ -16,7 +16,11 @@ final class Display
             return 'gray';
         }
 
-        return (float) $volts < config()->float('rawaa.low_battery_volts') ? 'danger' : 'success';
+        return match (true) {
+            (float) $volts < config()->float('rawaa.low_battery_volts') => 'danger',
+            (float) $volts <= config()->float('rawaa.fair_battery_volts') => 'warning',
+            default => 'success',
+        };
     }
 
     public static function batteryPercent(float|string|null $volts): ?string

@@ -12,13 +12,17 @@ return [
         'en' => 'English',
     ],
 
-    // A sensor whose last battery reading is below this voltage counts as low.
-    'low_battery_volts' => (float) env('RAWAA_LOW_BATTERY_VOLTS', 3.2),
+    // A sensor whose last battery reading is below this voltage counts as low and needs a new battery.
+    'low_battery_volts' => (float) env('RAWAA_LOW_BATTERY_VOLTS', 3.0),
 
-    // The voltages shown as 0% and 100%. Dragino advises replacing the cell below 2.7 V and runs it up to 3.6 V.
+    // From the low voltage up to and including this one, the battery is shown as only fair.
+    'fair_battery_volts' => (float) env('RAWAA_FAIR_BATTERY_VOLTS', 3.2),
+
+    // The voltages shown as 0% and 100%. The lithium cell is labelled 3.6 V but sits around
+    // 3.35 V and up while transmitting for most of its life, so that already counts as full.
     'battery' => [
-        'empty_volts' => (float) env('RAWAA_BATTERY_EMPTY_VOLTS', 2.7),
-        'full_volts' => (float) env('RAWAA_BATTERY_FULL_VOLTS', 3.6),
+        'empty_volts' => (float) env('RAWAA_BATTERY_EMPTY_VOLTS', 2.9),
+        'full_volts' => (float) env('RAWAA_BATTERY_FULL_VOLTS', 3.35),
     ],
 
     // A sensor heard from within this window counts as online.

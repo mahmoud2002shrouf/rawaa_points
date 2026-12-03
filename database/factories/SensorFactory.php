@@ -52,7 +52,7 @@ class SensorFactory extends Factory
 
     public function lowBattery(): static
     {
-        return $this->state(fn (): array => ['last_battery_v' => 3.05]);
+        return $this->state(fn (): array => ['last_battery_v' => 2.95]);
     }
 
     public function maintenance(): static

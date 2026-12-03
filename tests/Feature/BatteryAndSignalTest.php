@@ -8,6 +8,7 @@ use App\Enums\SignalQuality;
 use App\Filament\Resources\SensorReadings\Pages\ListSensorReadings;
 use App\Filament\Resources\SensorReadings\SensorReadingResource;
 use App\Filament\Resources\Sensors\Pages\ListSensors;
+use App\Filament\Support\Display;
 use App\Models\Sensor;
 use App\Models\SensorReading;
 use App\Models\User;
@@ -27,7 +28,15 @@ class BatteryAndSignalTest extends TestCase
     {
         $level = app(BatteryLevel::class);
 
-        $this->assertSame([0, 0, 50, 73, 100, 100, null], array_map($level->percentage(...), [2.0, 2.7, '3.15', 3.36, 3.6, 3.9, null]));
+        $this->assertSame([0, 0, 22, 67, 100, 100, 100, null], array_map($level->percentage(...), [2.0, 2.9, '3.0', 3.2, 3.35, 3.362, 3.6, null]));
+    }
+
+    public function test_the_battery_colour_follows_the_voltage(): void
+    {
+        $this->assertSame(
+            ['danger', 'warning', 'warning', 'success', 'gray'],
+            array_map(Display::batteryColor(...), [2.99, '3.00', 3.2, 3.21, null]),
+        );
     }
 
     public function test_a_reversed_battery_range_is_reported(): void
@@ -67,10 +76,10 @@ class BatteryAndSignalTest extends TestCase
         $sensor = Sensor::factory()->create(['last_battery_v' => 3.36, 'last_rssi' => -85, 'last_snr' => 13.5]);
         $reading = SensorReading::factory()->for($sensor)->create(['battery_v' => 3.36, 'rssi' => -118, 'snr' => 2]);
 
-        Livewire::test(ListSensors::class)->assertSee('73%')->assertSee('Excellent');
-        Livewire::test(ListSensorReadings::class)->assertSee('73%')->assertSee('Weak')->assertSee('-118 dBm');
+        Livewire::test(ListSensors::class)->assertSee('100%')->assertSee('3.36 V')->assertSee('Excellent');
+        Livewire::test(ListSensorReadings::class)->assertSee('100%')->assertSee('Weak')->assertSee('-118 dBm');
         $this->get(SensorReadingResource::getUrl('view', ['record' => $reading]))->assertOk()->assertSee('3.36 V');
 
-        $this->assertStringContainsString('73%', app(LocationMarkers::class)->all()[0]['sensors'][0]['details']);
+        $this->assertStringContainsString('100%', app(LocationMarkers::class)->all()[0]['sensors'][0]['details']);
     }
 }

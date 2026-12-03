@@ -29,7 +29,7 @@ class DemoDataSeeder extends Seeder
         // [name, location, DevEUI suffix, tank height, hours since last uplink, battery, status]
         $sensors = [
             ['Farm tank A', $farm, '01', 3000, 0, 3.55, 'active'],
-            ['Farm tank B', $farm, '02', 2500, 0, 3.12, 'active'],
+            ['Farm tank B', $farm, '02', 2500, 0, 2.95, 'active'],
             ['Pump intake', $plant, '03', 4000, 0, 3.48, 'active'],
             ['Pump reserve', $plant, '04', 4000, 72, 3.41, 'inactive'],
             ['School roof tank', $school, '05', 1500, 0, 3.60, 'maintenance'],

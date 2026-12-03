@@ -30,7 +30,7 @@ class LatestReadings extends TableWidget
                 TextColumn::make('distance_status')->label(__('Measurement'))->badge()->placeholder('—'),
                 TextColumn::make('battery_v')->label(__('Battery'))->badge()
                     ->formatStateUsing(fn (string|float $state): ?string => Display::batteryPercent($state))
-                    ->tooltip(fn (SensorReading $record): ?string => Display::volts($record->battery_v))
+                    ->description(fn (SensorReading $record): ?string => Display::volts($record->battery_v))
                     ->color(fn (SensorReading $record): string => Display::batteryColor($record->battery_v))
                     ->placeholder('—'),
                 TextColumn::make('signal')->label(__('Signal'))->badge()->placeholder('—')

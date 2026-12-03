@@ -139,9 +139,15 @@ Readings stored before this labelling have no label.
 
 ## Battery and signal
 
-Battery is shown as a percentage between `RAWAA_BATTERY_EMPTY_VOLTS` (2.7) and `RAWAA_BATTERY_FULL_VOLTS` (3.6);
-the voltage is in the tooltip. Treat it as an estimate: Dragino notes that this lithium cell's discharge is not
-linear. A sensor still counts as low below `RAWAA_LOW_BATTERY_VOLTS` (3.2 V, shown as 56%).
+Battery is shown as a percentage with the voltage under it. `RAWAA_BATTERY_FULL_VOLTS` (3.35) and above is 100%,
+`RAWAA_BATTERY_EMPTY_VOLTS` (2.9) and below is 0%. It is an estimate: the lithium cell's voltage stays flat for
+most of its life and then drops, so 100% means "no sign of wear yet".
+
+| Colour | Voltage |
+|---|---|
+| Green | above `RAWAA_FAIR_BATTERY_VOLTS` (3.2) |
+| Yellow | from `RAWAA_LOW_BATTERY_VOLTS` (3.0) to 3.2 |
+| Red, counted as low: replace | below 3.0 |
 
 | Signal | RSSI (dBm) | SNR (dB) |
 |---|---|---|
