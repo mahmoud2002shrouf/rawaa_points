@@ -6,6 +6,7 @@ namespace App\Filament\Widgets;
 
 use App\Models\Sensor;
 use App\Models\SensorReading;
+use App\Services\BatteryLevel;
 use Filament\Support\Facades\FilamentTimezone;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
@@ -33,7 +34,10 @@ class SensorStats extends StatsOverviewWidget
                 ->description(__('Seen in the last :hours hours', ['hours' => config()->integer('rawaa.online_within_hours')]))
                 ->icon(Heroicon::OutlinedWifi),
             Stat::make(__('Low battery sensors'), $lowBattery)
-                ->description(__('Below :volts V', ['volts' => config()->float('rawaa.low_battery_volts')]))
+                ->description(__('Below :percent% (:volts V)', [
+                    'percent' => app(BatteryLevel::class)->percentage(config()->float('rawaa.low_battery_volts')),
+                    'volts' => config()->float('rawaa.low_battery_volts'),
+                ]))
                 ->color($lowBattery > 0 ? 'danger' : 'success')
                 ->icon(Heroicon::OutlinedBolt),
             Stat::make(__('Readings today'), SensorReading::query()->where('received_at', '>=', $today)->count())

@@ -6,11 +6,13 @@ namespace App\Filament\Resources\Sensors\Schemas;
 
 use App\Enums\SensorStatus;
 use App\Filament\Resources\Locations\Schemas\LocationForm;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Enums\Width;
 
 final class SensorForm
@@ -49,6 +51,17 @@ final class SensorForm
             TextInput::make('tank_height_mm')->label(__('Tank height'))
                 ->integer()->minValue(1)->maxValue(100000)->suffix(__('mm'))
                 ->helperText(__('Distance from the sensor down to the tank bottom. Used for readings received after saving.')),
+            TextInput::make('sensor_offset_mm')->label(__('Gap above a full tank'))
+                ->integer()->minValue(0)->maxValue(7500)->default(0)->suffix(__('mm'))
+                ->dehydrateStateUsing(fn (string|int|null $state): int => (int) $state)
+                ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                    $height = $get('tank_height_mm');
+
+                    if (is_numeric($height) && is_numeric($value) && (int) $value >= (int) $height) {
+                        $fail(__('The gap must be smaller than the tank height.'));
+                    }
+                })
+                ->helperText(__('Distance from the sensor down to the water when the tank is full. Mount the sensor at least 300 mm above it.')),
             Select::make('status')->label(__('Status'))
                 ->options(SensorStatus::class)->default(SensorStatus::Active)->required()->selectablePlaceholder(false),
             Textarea::make('notes')->label(__('Notes'))->rows(3)->maxLength(2000)->columnSpanFull(),

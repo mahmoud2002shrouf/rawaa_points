@@ -27,6 +27,18 @@ x-environment: &environment
   TTN_WEBHOOK_SECRET: ${TTN_WEBHOOK_SECRET:?TTN_WEBHOOK_SECRET is required}
   ADMIN_EMAIL: ${ADMIN_EMAIL:-}
   ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  # Optional tuning. The defaults repeat config/rawaa.php: an empty value here would be read as zero.
+  RAWAA_LOW_BATTERY_VOLTS: ${RAWAA_LOW_BATTERY_VOLTS:-3.2}
+  RAWAA_BATTERY_EMPTY_VOLTS: ${RAWAA_BATTERY_EMPTY_VOLTS:-2.7}
+  RAWAA_BATTERY_FULL_VOLTS: ${RAWAA_BATTERY_FULL_VOLTS:-3.6}
+  RAWAA_ONLINE_WITHIN_HOURS: ${RAWAA_ONLINE_WITHIN_HOURS:-24}
+  RAWAA_WEBHOOK_LOG_RETENTION_DAYS: ${RAWAA_WEBHOOK_LOG_RETENTION_DAYS:-30}
+  RAWAA_DDS75_TEMPERATURE_DIVISOR: ${RAWAA_DDS75_TEMPERATURE_DIVISOR:-10}
+  RAWAA_NEAR_FULL_MM: ${RAWAA_NEAR_FULL_MM:-400}
+  RAWAA_MAP_TILES: ${RAWAA_MAP_TILES:-https://tile.openstreetmap.org/{z}/{x}/{y}.png}
+  RAWAA_MAP_LATITUDE: ${RAWAA_MAP_LATITUDE:-31.62}
+  RAWAA_MAP_LONGITUDE: ${RAWAA_MAP_LONGITUDE:-35.07}
+  RAWAA_MAP_ZOOM: ${RAWAA_MAP_ZOOM:-10}
 
 services:
   app:
@@ -73,5 +85,32 @@ services:
       timeout: 5s
       retries: 20
 
+  # Dumps the database on start and then every interval. See "Backups" in the README.
+  backup:
+    build: ./docker/backup
+    restart: unless-stopped
+    # So that stopping the container does not wait out the sleep between backups.
+    init: true
+    environment:
+      PGHOST: db
+      PGDATABASE: ${DB_DATABASE:-rawaa}
+      PGUSER: ${DB_USERNAME:-rawaa}
+      PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      BACKUP_INTERVAL_HOURS: ${RAWAA_BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_RETENTION_DAYS: ${RAWAA_BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - backups:/backups
+    networks:
+      - default
+    # The app container runs the migrations, so the first backup already has the tables.
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "rawaa-backup", "check"]
+      interval: 30s
+      start_period: 30s
+
 volumes:
   pgdata:
+  backups:

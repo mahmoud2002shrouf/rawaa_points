@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Data\Dds75Measurement;
+use App\Enums\DistanceStatus;
 use App\Exceptions\UndecodableUplink;
 
 /**
@@ -62,10 +63,13 @@ final class Dds75Decoder
             ? $this->number($decodedPayload, 'TempC_DS18B20')
             : $this->temperature(($bytes[5] << 8) | $bytes[6]);
 
+        $status = $this->distanceStatus($distance, $sensorFlag);
+
         return new Dds75Measurement(
             batteryV: $this->validBattery($battery),
-            distanceMm: $sensorFlag !== null && (int) $sensorFlag === 0 ? null : $this->validDistance($distance),
+            distanceMm: $status === DistanceStatus::Valid ? (int) round((float) $distance) : null,
             temperatureC: $this->validTemperature($temperature),
+            distanceStatus: $status,
         );
     }
 
@@ -113,15 +117,20 @@ final class Dds75Decoder
         return $volts !== null && $volts > 0 && $volts < 10 ? round($volts, 2) : null;
     }
 
-    private function validDistance(int|float|null $millimetres): ?int
+    /**
+     * Judged from this uplink alone. A zero is ambiguous (Dragino documents it as "nothing detected",
+     * and water inside the blind zone can cause it too), so it is reported as no echo here.
+     */
+    private function distanceStatus(int|float|null $millimetres, int|float|null $sensorFlag): ?DistanceStatus
     {
-        if ($millimetres === null
-            || $millimetres < config()->integer('rawaa.dds75.min_distance_mm')
-            || $millimetres > config()->integer('rawaa.dds75.max_distance_mm')) {
-            return null;
-        }
-
-        return (int) round($millimetres);
+        return match (true) {
+            $sensorFlag !== null && (int) $sensorFlag === 0 => DistanceStatus::SensorMissing,
+            $millimetres === null => null,
+            $millimetres <= 0 => DistanceStatus::NoEcho,
+            $millimetres < config()->integer('rawaa.dds75.min_distance_mm') => DistanceStatus::BlindZone,
+            $millimetres > config()->integer('rawaa.dds75.max_distance_mm') => DistanceStatus::OutOfRange,
+            default => DistanceStatus::Valid,
+        };
     }
 
     /** The DS18B20 itself measures -55 to 125 °C. */

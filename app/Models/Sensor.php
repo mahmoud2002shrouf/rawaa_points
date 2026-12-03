@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\DistanceStatus;
 use App\Enums\SensorStatus;
 use App\Services\FillLevelCalculator;
 use Database\Factories\SensorFactory;
@@ -18,8 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 #[Fillable([
-    'location_id', 'name', 'dev_eui', 'model', 'tank_height_mm', 'status',
-    'last_distance_mm', 'last_battery_v', 'last_rssi', 'last_snr', 'last_seen_at', 'notes',
+    'location_id', 'name', 'dev_eui', 'model', 'tank_height_mm', 'sensor_offset_mm', 'status',
+    'last_distance_mm', 'last_distance_status', 'last_battery_v', 'last_rssi', 'last_snr', 'last_seen_at', 'notes',
 ])]
 class Sensor extends Model
 {
@@ -30,6 +31,7 @@ class Sensor extends Model
     protected $attributes = [
         'model' => 'DDS75-LB2',
         'status' => 'active',
+        'sensor_offset_mm' => 0,
     ];
 
     /**
@@ -62,7 +64,8 @@ class Sensor extends Model
     /** Fill level from the latest distance and the tank height as it is configured now. */
     public function fillPercentage(): ?float
     {
-        return app(FillLevelCalculator::class)->percentage($this->last_distance_mm, $this->tank_height_mm);
+        return app(FillLevelCalculator::class)
+            ->percentage($this->last_distance_mm, $this->tank_height_mm, $this->sensor_offset_mm, $this->last_distance_status);
     }
 
     /**
@@ -101,6 +104,8 @@ class Sensor extends Model
         return [
             'status' => SensorStatus::class,
             'tank_height_mm' => 'integer',
+            'sensor_offset_mm' => 'integer',
+            'last_distance_status' => DistanceStatus::class,
             'last_distance_mm' => 'integer',
             'last_battery_v' => 'decimal:2',
             'last_rssi' => 'integer',

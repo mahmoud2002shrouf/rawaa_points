@@ -15,6 +15,12 @@ return [
     // A sensor whose last battery reading is below this voltage counts as low.
     'low_battery_volts' => (float) env('RAWAA_LOW_BATTERY_VOLTS', 3.2),
 
+    // The voltages shown as 0% and 100%. Dragino advises replacing the cell below 2.7 V and runs it up to 3.6 V.
+    'battery' => [
+        'empty_volts' => (float) env('RAWAA_BATTERY_EMPTY_VOLTS', 2.7),
+        'full_volts' => (float) env('RAWAA_BATTERY_FULL_VOLTS', 3.6),
+    ],
+
     // A sensor heard from within this window counts as online.
     'online_within_hours' => (int) env('RAWAA_ONLINE_WITHIN_HOURS', 24),
 
@@ -45,5 +51,8 @@ return [
         // Distances outside the sensor's range are stored as null.
         'min_distance_mm' => 280,
         'max_distance_mm' => 7500,
+
+        // No echo right after a distance below this is read as a full tank rather than a fault.
+        'near_full_mm' => (int) env('RAWAA_NEAR_FULL_MM', 400),
     ],
 ];

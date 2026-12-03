@@ -18,6 +18,7 @@ final class TtnPayloadService
     public function __construct(
         private readonly Dds75Decoder $decoder,
         private readonly FillLevelCalculator $fillLevel,
+        private readonly BlindZoneResolver $blindZone,
     ) {}
 
     /**
@@ -54,10 +55,13 @@ final class TtnPayloadService
             return IngestResult::duplicate($existing->id);
         }
 
+        $status = $this->blindZone->resolve($sensor, $measurement->distanceStatus, $uplink->receivedAt);
+
         $reading = SensorReading::create([
             'sensor_id' => $sensor->id,
             'distance_mm' => $measurement->distanceMm,
-            'fill_percentage' => $this->fillLevel->percentage($measurement->distanceMm, $sensor->tank_height_mm),
+            'distance_status' => $status,
+            'fill_percentage' => $this->fillLevel->percentage($measurement->distanceMm, $sensor->tank_height_mm, $sensor->sensor_offset_mm, $status),
             'battery_v' => $measurement->batteryV,
             'temperature_c' => $measurement->temperatureC,
             'rssi' => $uplink->rssi,
@@ -74,6 +78,7 @@ final class TtnPayloadService
         if ($sensor->last_seen_at === null || $seenAt->greaterThanOrEqualTo($sensor->last_seen_at)) {
             $sensor->update([
                 'last_distance_mm' => $measurement->distanceMm,
+                'last_distance_status' => $status,
                 'last_battery_v' => $measurement->batteryV,
                 'last_rssi' => $uplink->rssi,
                 'last_snr' => $uplink->snr,

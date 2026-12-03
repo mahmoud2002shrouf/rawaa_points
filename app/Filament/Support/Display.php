@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Support;
 
+use App\Services\BatteryLevel;
 use Illuminate\Support\HtmlString;
 
 /** Presentation rules shared by the resources. */
@@ -16,6 +17,28 @@ final class Display
         }
 
         return (float) $volts < config()->float('rawaa.low_battery_volts') ? 'danger' : 'success';
+    }
+
+    public static function batteryPercent(float|string|null $volts): ?string
+    {
+        $percentage = app(BatteryLevel::class)->percentage($volts);
+
+        return $percentage === null ? null : self::ltr($percentage.'%');
+    }
+
+    public static function volts(float|string|null $volts): ?string
+    {
+        return $volts === null ? null : $volts.' '.__('V');
+    }
+
+    /** The measured numbers behind a signal rating. */
+    public static function signalNumbers(?int $rssi, float|string|null $snr): ?string
+    {
+        if ($rssi === null && $snr === null) {
+            return null;
+        }
+
+        return self::ltr(($rssi ?? '—').' dBm / '.($snr ?? '—').' dB');
     }
 
     /**
