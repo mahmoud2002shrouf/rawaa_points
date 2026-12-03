@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Resources\Sensors\Schemas;
+
+use App\Enums\SensorStatus;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Component;
+
+final class SensorForm
+{
+    /**
+     * @return list<Component>
+     */
+    public static function components(bool $withLocation = true): array
+    {
+        $normalise = fn (?string $state): string => strtoupper(trim((string) $state));
+
+        return [
+            TextInput::make('name')->label(__('Name'))->required()->maxLength(255),
+            TextInput::make('dev_eui')->label(__('DevEUI'))
+                ->required()
+                // Validate what will be stored, so a lowercase duplicate is caught here and not by the database.
+                ->mutateStateForValidationUsing($normalise)
+                ->dehydrateStateUsing($normalise)
+                ->regex('/^[0-9A-F]{16}$/')
+                ->validationMessages(['regex' => __('The DevEUI must be 16 hexadecimal characters.')])
+                ->unique(table: 'sensors', column: 'dev_eui')
+                ->extraInputAttributes(['dir' => 'ltr', 'style' => 'text-transform: uppercase']),
+            TextInput::make('model')->label(__('Model'))->required()->default('DDS75-LB2')->maxLength(255),
+            ...($withLocation ? [
+                Select::make('location_id')->label(__('Location'))
+                    ->relationship('location', 'name')->searchable()->preload(),
+            ] : []),
+            TextInput::make('tank_height_mm')->label(__('Tank height'))
+                ->integer()->minValue(1)->maxValue(100000)->suffix('mm')
+                ->helperText(__('Distance from the sensor down to the tank bottom. Used for readings received after saving.')),
+            Select::make('status')->label(__('Status'))
+                ->options(SensorStatus::class)->default(SensorStatus::Active)->required()->selectablePlaceholder(false),
+            Textarea::make('notes')->label(__('Notes'))->rows(3)->maxLength(2000)->columnSpanFull(),
+        ];
+    }
+}

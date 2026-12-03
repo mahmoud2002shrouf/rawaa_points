@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\SensorStatus;
+use App\Services\FillLevelCalculator;
 use Database\Factories\SensorFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -56,6 +57,12 @@ class Sensor extends Model
     {
         return $this->last_battery_v !== null
             && (float) $this->last_battery_v < config()->float('rawaa.low_battery_volts');
+    }
+
+    /** Fill level from the latest distance and the tank height as it is configured now. */
+    public function fillPercentage(): ?float
+    {
+        return app(FillLevelCalculator::class)->percentage($this->last_distance_mm, $this->tank_height_mm);
     }
 
     /**

@@ -10,6 +10,7 @@ x-environment: &environment
   APP_DEBUG: "false"
   APP_KEY: ${APP_KEY:?APP_KEY is required}
   APP_URL: ${APP_URL:?APP_URL is required}
+  APP_DISPLAY_TIMEZONE: ${APP_DISPLAY_TIMEZONE:-UTC}
   LOG_CHANNEL: stderr
   LOG_LEVEL: ${LOG_LEVEL:-info}
   DB_CONNECTION: pgsql

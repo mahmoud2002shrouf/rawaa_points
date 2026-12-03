@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    // Timezone used by the admin panel. The database always holds UTC.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'UTC'),
+
     // A sensor whose last battery reading is below this voltage counts as low.
     'low_battery_volts' => (float) env('RAWAA_LOW_BATTERY_VOLTS', 3.2),
 
