@@ -116,7 +116,7 @@ Dockerfile, docker-compose.yml, docker-compose.dev.yml, .env.example, README.md
 
 سكربت الإقلاع: `migrate --force` ثم `config:cache`، `route:cache`، `view:cache`، `filament:optimize` ثم إنشاء الـ admin إذا لم يوجد مستخدمون.
 
-**حالة التنفيذ:** المراحل 1 إلى 6 و 8 مكتملة (2026-12-03، المرحلة 8 قُدّمت)، والنشر على Dokploy تم. المتبقي: 7، 9. `APP_DISPLAY_TIMEZONE` يضبط توقيت العرض في اللوحة (افتراضياً UTC). لا توجد مرحلة Node/Vite في الـ Dockerfile لأن أصول Filament جاهزة ولا شيء يُبنى بـ Vite. `FillLevelCalculator` أُنجز ضمن المرحلة 2. عمود `is_admin` و `canAccessPanel` أُنجزا ضمنها.
+**حالة التنفيذ:** المراحل 1 إلى 8 مكتملة (2026-12-03، المرحلة 8 قُدّمت)، والنشر على Dokploy تم. المتبقي: 9. لغة اللوحة الافتراضية في النشر عربية (`APP_LOCALE`)، والترجمات في `lang/ar.json` و `lang/ar/validation.php`، والإنجليزية هي مفاتيح النصوص نفسها. `APP_DISPLAY_TIMEZONE` يضبط توقيت العرض في اللوحة (افتراضياً UTC). لا توجد مرحلة Node/Vite في الـ Dockerfile لأن أصول Filament جاهزة ولا شيء يُبنى بـ Vite. `FillLevelCalculator` أُنجز ضمن المرحلة 2. عمود `is_admin` و `canAccessPanel` أُنجزا ضمنها.
 
 ## 7. الاختبارات
 

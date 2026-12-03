@@ -36,7 +36,7 @@ final class SensorForm
                     ->relationship('location', 'name')->searchable()->preload(),
             ] : []),
             TextInput::make('tank_height_mm')->label(__('Tank height'))
-                ->integer()->minValue(1)->maxValue(100000)->suffix('mm')
+                ->integer()->minValue(1)->maxValue(100000)->suffix(__('mm'))
                 ->helperText(__('Distance from the sensor down to the tank bottom. Used for readings received after saving.')),
             Select::make('status')->label(__('Status'))
                 ->options(SensorStatus::class)->default(SensorStatus::Active)->required()->selectablePlaceholder(false),

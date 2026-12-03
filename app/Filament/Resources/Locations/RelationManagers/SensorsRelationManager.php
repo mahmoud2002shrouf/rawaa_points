@@ -14,10 +14,16 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class SensorsRelationManager extends RelationManager
 {
     protected static string $relationship = 'sensors';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Sensors');
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -28,6 +34,8 @@ class SensorsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('sensor'))
+            ->pluralModelLabel(__('sensors'))
             ->recordTitleAttribute('name')
             ->columns(SensorsTable::columns(withLocation: false))
             ->defaultSort('name')
@@ -35,7 +43,7 @@ class SensorsRelationManager extends RelationManager
             ->recordActions([
                 Action::make('open')
                     ->label(__('Open'))
-                    ->icon(Heroicon::OutlinedArrowRight)
+                    ->icon(__('filament-panels::layout.direction') === 'rtl' ? Heroicon::OutlinedArrowLeft : Heroicon::OutlinedArrowRight)
                     ->url(fn (Sensor $record): string => SensorResource::getUrl('edit', ['record' => $record])),
             ]);
     }

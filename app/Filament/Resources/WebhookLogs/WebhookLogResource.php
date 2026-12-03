@@ -19,6 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class WebhookLogResource extends Resource
 {
@@ -43,10 +44,12 @@ class WebhookLogResource extends Resource
         return $schema->components([
             Section::make(__('Call'))->columns(3)->columnSpanFull()->schema([
                 TextEntry::make('created_at')->label(__('Received at'))->dateTime('Y-m-d H:i:s'),
-                TextEntry::make('dev_eui')->label(__('DevEUI'))->copyable()->placeholder('—'),
+                TextEntry::make('dev_eui')->label(__('DevEUI'))->copyable()->placeholder('—')
+                    ->formatStateUsing(fn (string $state): ?string => Display::ltr($state)),
                 TextEntry::make('status_code')->label(__('Status code'))->badge()
                     ->color(fn (int $state): string => self::statusColor($state)),
-                TextEntry::make('error_message')->label(__('Message'))->columnSpanFull()->placeholder('—'),
+                TextEntry::make('error_message')->label(__('Message'))->columnSpanFull()->placeholder('—')
+                    ->formatStateUsing(fn (string $state): ?string => Display::ltr($state)),
             ]),
             Section::make(__('Raw payload'))->columnSpanFull()->schema([
                 TextEntry::make('payload')->hiddenLabel()
@@ -60,10 +63,13 @@ class WebhookLogResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('created_at')->label(__('Received at'))->dateTime('Y-m-d H:i:s')->sortable(),
-                TextColumn::make('dev_eui')->label(__('DevEUI'))->searchable()->copyable()->fontFamily('mono')->placeholder('—'),
+                TextColumn::make('dev_eui')->label(__('DevEUI'))->searchable()->copyable()->fontFamily('mono')->placeholder('—')
+                    ->formatStateUsing(fn (string $state): ?string => Display::ltr($state)),
                 TextColumn::make('status_code')->label(__('Status code'))->badge()->sortable()
                     ->color(fn (int $state): string => self::statusColor($state)),
-                TextColumn::make('error_message')->label(__('Message'))->limit(80)->searchable()->wrap()->placeholder('—'),
+                // Messages are technical English; isolating them keeps the full stop at their end.
+                TextColumn::make('error_message')->label(__('Message'))->searchable()->wrap()->placeholder('—')
+                    ->formatStateUsing(fn (string $state): ?string => Display::ltr(Str::limit($state, 80))),
             ])
             ->defaultSort('id', 'desc')
             ->filters([

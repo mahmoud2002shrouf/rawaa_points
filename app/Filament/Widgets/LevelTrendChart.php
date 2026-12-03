@@ -65,6 +65,16 @@ class LevelTrendChart extends ChartWidget
         ]);
     }
 
+    /**
+     * The default 2:1 ratio leaves a sliver on a phone; wide screens stay capped by $maxHeight.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getOptions(): array
+    {
+        return ['aspectRatio' => 1.2];
+    }
+
     protected function getType(): string
     {
         return 'line';

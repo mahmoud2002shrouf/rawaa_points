@@ -6,6 +6,12 @@ return [
     // Timezone used by the admin panel. The database always holds UTC.
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'UTC'),
 
+    // Languages offered by the panel's switcher. APP_LOCALE is the one used until the visitor picks.
+    'locales' => [
+        'ar' => 'العربية',
+        'en' => 'English',
+    ],
+
     // A sensor whose last battery reading is below this voltage counts as low.
     'low_battery_volts' => (float) env('RAWAA_LOW_BATTERY_VOLTS', 3.2),
 

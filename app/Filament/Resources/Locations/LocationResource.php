@@ -29,6 +29,16 @@ class LocationResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('location');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('locations');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([

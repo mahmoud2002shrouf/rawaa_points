@@ -10,10 +10,16 @@ use Filament\Actions\ViewAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class ReadingsRelationManager extends RelationManager
 {
     protected static string $relationship = 'readings';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Readings');
+    }
 
     public function isReadOnly(): bool
     {
@@ -28,6 +34,8 @@ class ReadingsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('reading'))
+            ->pluralModelLabel(__('readings'))
             ->columns(ReadingsTable::columns(withSensor: false))
             ->defaultSort('received_at', 'desc')
             ->filters([ReadingsTable::dateRangeFilter()])

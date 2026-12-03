@@ -54,6 +54,9 @@ Open http://localhost:8089/admin with the throwaway credentials in `docker/local
 5. In **Domains**, add your domain for service `app`, container port `8080`, with HTTPS (Let's Encrypt).
 6. Check **Preview Compose**: `app` and `db` must share a network. Then deploy.
 
+The panel is in Arabic until the visitor switches it (top bar, or under the login form); set `APP_LOCALE=en` for English.
+New texts use `__('English text')` and need an entry in `lang/ar.json`.
+
 On start the `app` container runs the migrations, builds the caches and creates the first admin if no user exists.
 The `scheduler` container prunes old webhook logs daily. A missing required variable stops the deployment.
 

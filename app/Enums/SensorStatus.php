@@ -16,9 +16,9 @@ enum SensorStatus: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Active => 'Active',
-            self::Inactive => 'Inactive',
-            self::Maintenance => 'Maintenance',
+            self::Active => __('Active'),
+            self::Inactive => __('Inactive'),
+            self::Maintenance => __('Maintenance'),
         };
     }
 

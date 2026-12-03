@@ -25,8 +25,8 @@ class LatestReadings extends TableWidget
             ->columns([
                 TextColumn::make('sensor.name')->label(__('Sensor')),
                 TextColumn::make('sensor.location.name')->label(__('Location'))->placeholder('—'),
-                TextColumn::make('distance_mm')->label(__('Distance'))->numeric()->suffix(' mm')->placeholder('—'),
-                TextColumn::make('battery_v')->label(__('Battery'))->badge()->suffix(' V')
+                TextColumn::make('distance_mm')->label(__('Distance'))->numeric()->suffix(' '.__('mm'))->placeholder('—'),
+                TextColumn::make('battery_v')->label(__('Battery'))->badge()->suffix(' '.__('V'))
                     ->color(fn (SensorReading $record): string => Display::batteryColor($record->battery_v))
                     ->placeholder('—'),
                 TextColumn::make('received_at')->label(__('Received'))->since()->dateTimeTooltip(),

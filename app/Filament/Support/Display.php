@@ -19,6 +19,15 @@ final class Display
     }
 
     /**
+     * Keeps identifiers and signed numbers in left-to-right order inside right-to-left text,
+     * where "-80" would otherwise show as "80-" and a DevEUI starting with digits gets reshuffled.
+     */
+    public static function ltr(string|int|float|null $value): ?string
+    {
+        return $value === null ? null : "\u{2066}{$value}\u{2069}";
+    }
+
+    /**
      * Payloads come from outside the application, so everything is escaped.
      *
      * @param  array<array-key, mixed>|null  $payload

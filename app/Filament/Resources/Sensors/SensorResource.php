@@ -33,6 +33,16 @@ class SensorResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('sensor');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('sensors');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components(SensorForm::components());

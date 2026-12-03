@@ -18,7 +18,8 @@ final class SensorsTable
     {
         return [
             TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
-            TextColumn::make('dev_eui')->label(__('DevEUI'))->searchable()->copyable()->fontFamily('mono'),
+            TextColumn::make('dev_eui')->label(__('DevEUI'))->searchable()->copyable()->fontFamily('mono')
+                ->formatStateUsing(fn (string $state): ?string => Display::ltr($state)),
             ...($withLocation ? [
                 TextColumn::make('location.name')->label(__('Location'))->sortable()->placeholder('—'),
             ] : []),
@@ -26,11 +27,11 @@ final class SensorsTable
             TextColumn::make('connectivity')->label(__('Connection'))->badge()
                 ->state(fn (Sensor $record): string => $record->isOnline() ? __('Online') : __('Offline'))
                 ->color(fn (Sensor $record): string => $record->isOnline() ? 'success' : 'danger'),
-            TextColumn::make('last_distance_mm')->label(__('Last distance'))->numeric()->suffix(' mm')->sortable()->placeholder('—'),
+            TextColumn::make('last_distance_mm')->label(__('Last distance'))->numeric()->suffix(' '.__('mm'))->sortable()->placeholder('—'),
             TextColumn::make('fill')->label(__('Fill'))
                 ->state(fn (Sensor $record): ?float => $record->fillPercentage())
                 ->numeric(decimalPlaces: 1)->suffix('%')->placeholder('—'),
-            TextColumn::make('last_battery_v')->label(__('Battery'))->badge()->suffix(' V')->sortable()
+            TextColumn::make('last_battery_v')->label(__('Battery'))->badge()->suffix(' '.__('V'))->sortable()
                 ->color(fn (Sensor $record): string => Display::batteryColor($record->last_battery_v))
                 ->placeholder('—'),
             TextColumn::make('last_seen_at')->label(__('Last seen'))->since()->dateTimeTooltip()->sortable()->placeholder(__('Never')),
