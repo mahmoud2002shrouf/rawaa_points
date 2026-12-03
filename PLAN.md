@@ -10,7 +10,7 @@
 
 ## 2. قرارات قبل البدء
 
-### 2.1 الإصدارات (يحتاج موافقة)
+### 2.1 الإصدارات (تمت الموافقة: Laravel 13 + Filament 5)
 
 | المكوّن | المواصفات | المقترح | السبب |
 |---|---|---|---|
@@ -28,7 +28,7 @@
 - **صورة Docker:** `serversideup/php:8.3-fpm-nginx` متعددة المراحل (Node 20 لبناء الأصول)، والمنفذ الداخلي 8080.
 - **الوقت:** التخزين UTC، والعرض حسب `APP_DISPLAY_TIMEZONE`.
 - **اللغة:** ملفات `lang/ar` و `lang/en` مع مبدّل لغة، و RTL من Filament.
-- **Git:** المجلد حالياً داخل مستودع جذره `/Users/user/project` (يشمل كل مشاريعك وبدون أي commit). ننشئ مستودعاً مستقلاً داخل `rawaa_sessor`.
+- **Git:** مستودع مستقل داخل `rawaa_sessor`.
 
 ## 3. صيغة payload الحساس (تم التحقق جزئياً)
 
@@ -50,6 +50,10 @@ Uplink على `fPort 2`، طوله 8 بايت:
 - المسافة `0` (لا يوجد حساس) أو أقل من 280mm (أدنى المدى) أو أكثر من 7500mm تُخزَّن `null`، ويبقى الـ raw محفوظاً.
 - **الحرارة:** الـ wiki يقسم على 10 والـ decoder الرسمي على 100. نعتمد 10 كقيمة قابلة للضبط في config، ونؤكدها بقراءة من جهاز حقيقي. قيمة "غير موصول" `0x0CCC` تُخزَّن `null`.
 - مفاتيح `decoded_payload`: `Bat` / `BatV`، `Distance` / `distance_mm`، `TempC_DS18B20` (قد تأتي نصاً).
+
+**عينة حقيقية (2026-12-03):** `DSIHYAAMzAE=` على `fPort 2` تعطي 3.362V و 1888mm، وحرارة `0x0CCC` (لا يوجد مجس). لا يوجد `decoded_payload`، أي أن فك البايتات في التطبيق هو المسار الفعلي. المقسوم عليه للحرارة ما زال غير محسوم لأن المجس غير موصول. الحرارة تُقرأ من الـ raw حتى لو وُجد `decoded_payload`.
+
+**شكل جسم الـ webhook:** هو محتوى `data` من Live data (بدون الغلاف الخارجي): `end_device_ids`، `correlation_ids`، `received_at`، `uplink_message`. العينة المنقحة في `tests/Fixtures/ttn_uplink_dds75.json`. القيم الفارغة أو `0` أو `false` تُحذف من الرسالة ([Data Formats](https://www.thethingsindustries.com/docs/integrations/data-formats/)).
 
 ## 4. إضافات على المواصفات
 
@@ -112,6 +116,8 @@ Dockerfile, docker-compose.yml, docker-compose.dev.yml, .env.example, README.md
 
 سكربت الإقلاع: `migrate --force` ثم `config:cache`، `route:cache`، `view:cache`، `filament:optimize` ثم إنشاء الـ admin إذا لم يوجد مستخدمون.
 
+**حالة التنفيذ:** المراحل 1 إلى 4 و 8 مكتملة (2026-12-03، المرحلة 8 قُدّمت). المتبقي: النشر الفعلي على Dokploy، ثم 5، 6، 7، 9. لا توجد مرحلة Node/Vite في الـ Dockerfile لأن أصول Filament جاهزة ولا شيء يُبنى بـ Vite. `FillLevelCalculator` أُنجز ضمن المرحلة 2. عمود `is_admin` و `canAccessPanel` أُنجزا ضمنها.
+
 ## 7. الاختبارات
 
 تعمل على PostgreSQL (بسبب `jsonb`).
@@ -129,7 +135,6 @@ Dockerfile, docker-compose.yml, docker-compose.dev.yml, .env.example, README.md
 
 | متى | المطلوب |
 |---|---|
-| الآن | الموافقة على الإصدارات (2.1) |
 | قبل المرحلة 4 (مستحسن) | عينة JSON حقيقية من TTN (Live data) لجهاز DDS75-LB2 |
 | قبل المرحلة 8 | الدومين، ومستودع Git الذي سيسحب منه Dokploy |
 | المرحلة 9 | ضبط webhook في TTN Console والأسرار في Dokploy |

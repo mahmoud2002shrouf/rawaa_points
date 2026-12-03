@@ -1,58 +1,84 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Rawaa (رواء)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+LoRaWAN sensor management platform: TTN v3 webhooks, Dragino DDS75 distance sensors, Filament admin panel.
 
-## About Laravel
+Stack: Laravel 13, Filament 5, PHP 8.3+, PostgreSQL 16. The roadmap is in [PLAN.md](PLAN.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local development
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+```bash
+cp .env.example .env && php artisan key:generate
+```
 
-## Contributing
+```bash
+docker compose -f docker-compose.dev.yml up -d --wait
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan migrate --seed
+```
 
-## Code of Conduct
+```bash
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Open http://localhost:8000/admin. The local-only demo admin is defined in `database/seeders/DatabaseSeeder.php`.
 
-## Security Vulnerabilities
+## TTN webhook
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`POST /api/lorawan/webhook`, authenticated with `X-TTN-Secret` or `Authorization: Bearer`, using `TTN_WEBHOOK_SECRET`.
+With `php artisan serve` running, send the sample uplink:
 
-## License
+```bash
+curl -i http://localhost:8000/api/lorawan/webhook -H "Content-Type: application/json" -H "X-TTN-Secret: $(grep '^TTN_WEBHOOK_SECRET=' .env | cut -d= -f2)" --data @tests/Fixtures/ttn_uplink_dds75.json
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Rehearse the production stack
+
+```bash
+docker compose -p rawaa-prodtest --env-file docker/local-test.env -f docker-compose.yml -f docker-compose.local.yml up -d --build --wait
+```
+
+Open http://localhost:8089/admin with the throwaway credentials in `docker/local-test.env`.
+
+## Deploy on Dokploy
+
+1. Point an A record for your domain at the Dokploy server.
+2. Create a **Docker Compose** service, connect this Git repository, branch `main`, compose path `./docker-compose.yml`.
+3. Enable **Isolated Deployments**, so the database is not on a network shared with other projects.
+4. In **Environment**, paste `.env.dokploy.example` and fill in every value.
+5. In **Domains**, add your domain for service `app`, container port `8080`, with HTTPS (Let's Encrypt).
+6. Check **Preview Compose**: `app` and `db` must share a network. Then deploy.
+
+On start the `app` container runs the migrations, builds the caches and creates the first admin if no user exists.
+The `scheduler` container prunes old webhook logs daily. A missing required variable stops the deployment.
+
+Keep `APP_KEY` and `DB_PASSWORD` unchanged after the first deploy: the database volume keeps its original password.
+Set up database backups for the `db` service before relying on the data.
+
+## Connect The Things Network
+
+In the TTN application: **Integrations > Webhooks > Add webhook > Custom webhook**.
+
+- Webhook format: JSON
+- Base URL: `https://<your-domain>/api/lorawan/webhook`
+- Additional header: `X-TTN-Secret` = the value of `TTN_WEBHOOK_SECRET`
+- Enabled event types: **Uplink message** only, with an empty path
+
+## Checks
+
+```bash
+composer test
+```
+
+```bash
+composer lint
+```
+
+```bash
+composer analyse
+```

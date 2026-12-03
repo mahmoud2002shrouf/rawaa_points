@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\User;
@@ -10,16 +12,21 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Demo credentials and demo data for a developer machine only; never seeded elsewhere.
+        if (! app()->isLocal()) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (User::query()->doesntExist()) {
+            User::factory()->admin()->create([
+                'name' => 'Local Admin',
+                'email' => 'admin@rawaa.test',
+                'password' => 'password',
+            ]);
+        }
+
+        $this->call(DemoDataSeeder::class);
     }
 }

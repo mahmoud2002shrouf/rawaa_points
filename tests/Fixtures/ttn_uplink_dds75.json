@@ -1,0 +1,30 @@
+{
+  "end_device_ids": {
+    "device_id": "dds75-sensor-01",
+    "application_ids": { "application_id": "rawaa-app" },
+    "dev_eui": "A840416FB662ED49",
+    "join_eui": "A840410000000101",
+    "dev_addr": "260B4159"
+  },
+  "correlation_ids": ["gs:uplink:EXAMPLE"],
+  "received_at": "2026-12-03T14:15:43.574254737Z",
+  "uplink_message": {
+    "session_key_id": "EXAMPLE",
+    "f_port": 2,
+    "f_cnt": 3,
+    "frm_payload": "DSIHYAAMzAE=",
+    "rx_metadata": [
+      {
+        "gateway_ids": { "gateway_id": "example-gateway" },
+        "rssi": -89,
+        "channel_rssi": -89,
+        "snr": 13.8
+      }
+    ],
+    "settings": {
+      "data_rate": { "lora": { "bandwidth": 125000, "spreading_factor": 7, "coding_rate": "4/5" } },
+      "frequency": "917500000"
+    },
+    "received_at": "2026-12-03T14:15:43.367852186Z"
+  }
+}

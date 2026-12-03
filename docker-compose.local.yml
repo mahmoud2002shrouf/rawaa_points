@@ -1,0 +1,5 @@
+# Rehearse the production stack on a developer machine (see README).
+services:
+  app:
+    ports:
+      - "127.0.0.1:8089:8080"
